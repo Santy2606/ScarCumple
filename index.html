@@ -100,7 +100,8 @@ h1 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 
 h2 { font-family: var(--serif); font-weight: 400; font-size: 28px; text-align: center; line-height: 1.25; }
 .rule { width: 46px; height: 2px; background: linear-gradient(90deg, var(--gold), var(--wine)); margin: 22px auto; border-radius: 2px; }
 .lead { font-family: var(--serif); font-size: 18px; line-height: 1.7; text-align: center; color: #3d3a34; }
-.letters span { display: inline-block; opacity: 0; transform: translateY(18px); animation: letterIn .6s ease forwards; }
+.letters .w { display: inline-block; white-space: nowrap; }
+.letters .l { display: inline-block; opacity: 0; transform: translateY(18px); animation: letterIn .6s ease forwards; }
 @keyframes letterIn { to { opacity: 1; transform: none; } }
 #inicio { padding-top: 110px; }
 .counter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 26px; }
@@ -423,8 +424,8 @@ const CONFIG = {
   nombre: "Scarlett",
 
   // Música: Cancion1 suena al abrir la carta. Cancion2 suena en el vinilo.
-  cancion1: "cancion1.mp3",
-  cancion2: "cancion2.mp3",
+  cancion1: "Cancion1.mp3",
+  cancion2: "Cancion2.mp3",
   cancion2Titulo: "Esta canción me hace recordar a ti",
   cancion2Sub: "Cada vez que suena, pienso en ti",
 
@@ -462,7 +463,7 @@ const CONFIG = {
 
   // Botón escondido de la mesa: primero "Feliz cumpleaños", después "Abre el quitasol"
   feliz: "Feliz cumpleaños",
-  abreQuitasol: "Abre mi mochila <3",
+  abreQuitasol: "Abre el quitasol",
 
   cierreTitulo: "Te amo, Scarlett.",
   cierreTexto: "Gracias por ser quien eres.",
@@ -483,7 +484,7 @@ const CONFIG = {
       m: { t: "Veinte años", r: "Hoy empiezas una edad nueva con todo lo mejor por delante." } },
     { q: "¿Cuál es tu fecha de cumpleaños?", o: ["2 de mayo", "30 de julio", "14 de febrero", "11 de diciembre"], c: 3,
       m: { t: "Tu día", r: "Cada 11 de diciembre pienso en lo afortunado que soy de celebrarte." } },
-    { q: "¿Cuál es la canción que nos representa?", o: ["Te quiero", "Te amo y mas", "Why Why Why", "Ninguna"], c: 1,
+    { q: "¿Cuál es la canción que nos representa?", o: ["Cancion1", "Cancion2", "Ambas", "Ninguna"], c: 1,
       m: { t: "Nuestra canción", r: "Y así es, cada día te amo más." } },
     { q: "¿Qué hacemos más juntos?", o: ["Ver pelis", "Cocinar", "Caminar", "Videojuegos"], c: 0,
       m: { t: "Actividad juntos", r: "Cada que nos vemos intentamos ver aunque sea un poco de alguna peli." } },
@@ -557,11 +558,19 @@ $("trackSub").textContent = CONFIG.cancion2Sub;
 (function buildTitle() {
   const h = $("titulo");
   h.classList.add("letters");
-  [...`Feliz cumpleaños, ${CONFIG.nombre}`].forEach((ch, i) => {
-    const s = document.createElement("span");
-    s.textContent = ch === " " ? "\u00A0" : ch;
-    s.style.animationDelay = (i * 0.04) + "s";
-    h.appendChild(s);
+  let n = 0;
+  `Feliz cumpleaños, ${CONFIG.nombre}`.split(" ").forEach((palabra, pi, arr) => {
+    const w = document.createElement("span");
+    w.className = "w";
+    [...palabra].forEach(ch => {
+      const l = document.createElement("span");
+      l.className = "l";
+      l.textContent = ch;
+      l.style.animationDelay = (n++ * 0.04) + "s";
+      w.appendChild(l);
+    });
+    h.appendChild(w);
+    if (pi < arr.length - 1) h.appendChild(document.createTextNode(" "));
   });
 })();
 
