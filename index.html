@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#7a1f2b" />
+<title>Para Scarlett</title>
+<style>
+:root {
+  --ivory: #f7f3ec; --paper: #fffdf8; --ink: #1f1d1a; --muted: #7a7468;
+  --wine: #7a1f2b; --wine-2: #a8374a; --gold: #b8975a; --line: #e4dccd;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--ivory); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+main { position: relative; z-index: 1; }
+
+/* ===================== INTRO: sobre ===================== */
+#intro {
+  position: fixed; inset: 0; z-index: 30; overflow: hidden;
+  background: radial-gradient(circle at 50% 20%, #fdf1ea 0%, var(--ivory) 55%, #eadcc6 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  transition: opacity 1s ease;
+}
+#intro.hidden { opacity: 0; pointer-events: none; }
+.kicker { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); }
+.env-wrap { position: relative; width: min(86vw, 340px); height: 236px; perspective: 900px; }
+.env { position: absolute; inset: 0; cursor: pointer; animation: float 4.5s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+.env-body {
+  position: absolute; inset: 0; z-index: 2; border-radius: 6px; overflow: hidden;
+  background: linear-gradient(160deg, #fffaf1 0%, #f1e6d2 100%);
+  box-shadow: 0 26px 46px -12px rgba(31,29,26,.35), 0 0 0 1px rgba(184,151,90,.45);
+}
+.env-body::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(to top right, transparent 48.6%, rgba(184,151,90,.38) 49.2%, rgba(184,151,90,.38) 50.8%, transparent 51.4%),
+    linear-gradient(to top left, transparent 48.6%, rgba(184,151,90,.38) 49.2%, rgba(184,151,90,.38) 50.8%, transparent 51.4%);
+}
+.flap {
+  position: absolute; top: 0; left: 0; right: 0; height: 54%; z-index: 3;
+  background: linear-gradient(180deg, #fffaf1 0%, #eadbc0 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center; transition: transform 1s cubic-bezier(.4,.1,.2,1);
+}
+.seal {
+  position: absolute; left: 50%; top: 54%; z-index: 5; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #d4586a 0%, var(--wine) 62%, #4f1220 100%);
+  box-shadow: 0 6px 14px rgba(60,10,18,.45), inset 0 0 0 3px rgba(255,255,255,.08), inset 0 -4px 8px rgba(0,0,0,.25);
+  color: #f5e6cf; display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 24px; font-style: italic; text-shadow: 0 1px 0 rgba(0,0,0,.35);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.paper {
+  position: absolute; left: 8%; right: 8%; top: 22px; height: 190px; z-index: 1;
+  background: #fff; border-radius: 3px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--serif); text-align: center; transition: transform 1.2s cubic-bezier(.25,.8,.3,1);
+}
+.paper::before { content: ""; position: absolute; inset: 9px; border: 1px solid rgba(184,151,90,.5); border-radius: 2px; }
+.paper small { font-family: var(--sans); font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); }
+.paper strong { font-weight: 400; font-size: 30px; color: var(--wine); }
+.paper i { width: 46px; height: 1px; background: var(--gold); display: block; margin: 2px 0; }
+.env.open .flap { transform: rotateX(180deg); }
+.env.open .seal { opacity: 0; transform: scale(.4); }
+.env.open .paper { transform: translateY(-118px); z-index: 4; }
+.hint { font-size: 14px; color: var(--muted); min-height: 22px; text-align: center; }
+.bouquet {
+  position: absolute; left: 50%; top: -150px; width: 180px; height: 180px; margin-left: -90px; z-index: 0;
+  opacity: 0; transform: scale(.2) translateY(60px); transition: all 1.4s cubic-bezier(.2,.9,.3,1.2); pointer-events: none;
+}
+.bouquet.show { opacity: 1; transform: none; }
+
+/* botón de música flotante */
+#musicBtn {
+  position: fixed; right: 14px; bottom: 16px; z-index: 40; display: none; align-items: center; gap: 8px;
+  background: var(--paper); border: 1px solid var(--line); padding: 9px 14px; border-radius: 999px;
+  font-size: 13px; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.14);
+}
+#musicBtn.show { display: flex; animation: fadeIn .8s ease; }
+#musicBtn i { width: 8px; height: 8px; border-radius: 50%; background: var(--wine); }
+#musicBtn.paused i { background: #bbb; }
+
+/* ===================== PÁGINA ===================== */
+#main { display: none; }
+#main.show { display: block; animation: fadeIn 1.2s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+section { max-width: 520px; margin: 0 auto; padding: 72px 22px; position: relative; }
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 1s ease, transform 1s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.eyebrow { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--wine); text-align: center; font-weight: 600; margin-bottom: 14px; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1.12; text-align: center; }
+h2 { font-family: var(--serif); font-weight: 400; font-size: 28px; text-align: center; line-height: 1.25; }
+.rule { width: 46px; height: 2px; background: linear-gradient(90deg, var(--gold), var(--wine)); margin: 22px auto; border-radius: 2px; }
+.lead { font-family: var(--serif); font-size: 18px; line-height: 1.7; text-align: center; color: #3d3a34; }
+.letters span { display: inline-block; opacity: 0; transform: translateY(18px); animation: letterIn .6s ease forwards; }
+@keyframes letterIn { to { opacity: 1; transform: none; } }
+#inicio { padding-top: 110px; }
+.counter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 26px; }
+.counter div { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px 4px; text-align: center; box-shadow: 0 8px 20px rgba(122,31,43,.06); }
+.counter b { display: block; font-family: var(--serif); font-weight: 400; font-size: 26px; color: var(--wine); font-variant-numeric: tabular-nums; }
+.counter span { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.counter-label { text-align: center; font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+/* carta */
+.letter-btn { display: block; margin: 0 auto 20px; background: var(--wine); color: var(--ivory); border: 0; padding: 14px 26px; border-radius: 999px; cursor: pointer; font-size: 15px; box-shadow: 0 10px 22px rgba(122,31,43,.3); }
+.letter-btn:disabled { opacity: .6; cursor: default; }
+.letter {
+  background: var(--paper); border: 1px solid var(--line); padding: 34px 26px; border-radius: 4px; min-height: 240px;
+  box-shadow: 0 16px 40px rgba(31,29,26,.1);
+  background-image: repeating-linear-gradient(transparent 0 31px, rgba(184,151,90,.14) 31px 32px);
+}
+.typed { font-family: var(--serif); font-size: 17px; line-height: 32px; white-space: pre-wrap; color: #2e2b26; }
+.caret::after { content: "|"; color: var(--wine); animation: blink 1s steps(1) infinite; margin-left: 2px; }
+@keyframes blink { 50% { opacity: 0; } }
+.strip { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+.strip img { width: 78px; height: 92px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.15); background: #eee; }
+.strip img:nth-child(1) { transform: rotate(-3deg); }
+.strip img:nth-child(2) { transform: rotate(2deg) translateY(4px); }
+.strip img:nth-child(3) { transform: rotate(-1deg); }
+
+/* vinilo */
+.player { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.vinyl-wrap { position: relative; width: 220px; height: 220px; cursor: pointer; }
+.vinyl { position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle, #1a1a1a 0 2px, #2b2b2b 2px 3px); box-shadow: 0 16px 36px rgba(0,0,0,.35); }
+.vinyl.spin { animation: spin 4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.vinyl::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: linear-gradient(145deg, var(--gold), var(--wine)); box-shadow: 0 0 0 4px #111; }
+.tonearm { position: absolute; right: -14px; top: 6px; width: 6px; height: 120px; background: #ccc; transform-origin: top center; transform: rotate(-22deg); transition: transform .8s ease; border-radius: 3px; }
+.vinyl-wrap.on .tonearm { transform: rotate(4deg); }
+.track { text-align: center; }
+.track h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; }
+.track p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.progress { width: 100%; height: 4px; background: #e3d9c8; border-radius: 4px; overflow: hidden; }
+#progBar { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--wine)); }
+.play-btn { background: none; border: 1px solid var(--wine); color: var(--wine); padding: 10px 22px; border-radius: 999px; cursor: pointer; }
+
+/* palabras flotantes */
+.words { position: relative; height: 260px; }
+.word {
+  position: absolute; padding: 10px 16px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line);
+  font-family: var(--serif); font-size: 15px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.06);
+  animation: bob 5s ease-in-out infinite;
+}
+.word:active { background: var(--wine); color: var(--ivory); }
+@keyframes bob { 50% { transform: translateY(-7px); } }
+
+/* pastel con Snoopy */
+.cake { position: relative; width: 280px; margin: 24px auto 0; padding-top: 64px; }
+.candles { position: absolute; top: 0; left: 0; right: 0; height: 64px; z-index: 4; }
+.candle { position: absolute; bottom: 0; width: 12px; height: 40px; border-radius: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; background: repeating-linear-gradient(135deg, #fff 0 5px, #e3566c 5px 10px); box-shadow: inset -2px 0 0 rgba(0,0,0,.08); }
+.candle::after { content: ""; position: absolute; left: 50%; top: -6px; width: 2px; height: 7px; margin-left: -1px; background: #3a2a22; }
+.candle::before {
+  content: ""; position: absolute; left: 50%; top: -28px; width: 14px; height: 22px; margin-left: -7px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff7d1 0, #ffc84d 45%, #ff7a2e 100%);
+  box-shadow: 0 0 16px 5px rgba(255,170,60,.55);
+  animation: flick .45s ease-in-out infinite alternate; transition: opacity .35s, transform .35s;
+}
+.candle.off::before { opacity: 0; transform: translateY(-6px) scale(.3); animation: none; }
+.candle.off::after { background: #999; }
+@keyframes flick { to { transform: scale(.92, 1.08) rotate(-2deg); } }
+.tier { position: relative; margin: 0 auto; box-shadow: inset 0 -12px 18px rgba(0,0,0,.08), 0 10px 18px rgba(0,0,0,.12); }
+.tier::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 26px; border-radius: 12px 12px 0 0;
+  background: radial-gradient(circle at 14px 14px, #fff 14px, transparent 15px) 0 0 / 28px 26px repeat-x, #fff;
+}
+.tier.top { width: 168px; height: 74px; background: linear-gradient(#fbe6ea, #f2c7d2); border-radius: 14px 14px 10px 10px; z-index: 2; }
+.tier.bottom { width: 260px; height: 96px; margin-top: -4px; background: linear-gradient(#f8d3dc, #eeb1c0); border-radius: 16px 16px 12px 12px; }
+.cake-snoopy { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 112px; height: 100px; object-fit: contain; z-index: 3; pointer-events: none; }
+.sprinkle { position: absolute; width: 8px; height: 3px; border-radius: 2px; }
+.plate { width: 300px; height: 14px; margin: -2px auto 0; border-radius: 50%; background: linear-gradient(#f1e5d4, #cdb9a0); box-shadow: 0 12px 18px rgba(0,0,0,.2); }
+.wish { display: none; text-align: center; margin-top: 30px; font-family: var(--serif); font-size: 18px; line-height: 1.6; }
+.wish.show { display: block; animation: fadeIn 1s ease; }
+.wline { display: block; margin: 10px 0; }
+.wline b { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
+.cake-hint { text-align: center; font-size: 13px; color: var(--muted); margin-top: 22px; }
+
+/* quiz */
+.qwrap { margin-top: 22px; }
+.qprog { height: 6px; background: #eadfcc; border-radius: 6px; overflow: hidden; }
+.qbar { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--wine)); transition: width .6s ease; border-radius: 6px; }
+.qcount { text-align: right; font-size: 12px; color: var(--muted); margin: 8px 0 14px; letter-spacing: 1px; }
+.qcard { position: relative; overflow: hidden; border-radius: 26px; padding: 28px 22px 22px; background: linear-gradient(165deg, #fffdf8, #f5ecdd); border: 1px solid #efe4d2; box-shadow: 0 24px 50px rgba(122,31,43,.14); }
+.qcard.enter { animation: slideIn .5s cubic-bezier(.2,.8,.3,1); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: none; } }
+.qnum { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(145deg, var(--wine-2), var(--wine)); color: #fff; font-family: var(--serif); font-size: 18px; }
+.qtext { font-family: var(--serif); font-size: 22px; line-height: 1.35; margin: 18px 0 22px; }
+.opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 10px; border-radius: 16px; border: 1.5px solid #e5dccb; background: #fff; color: var(--ink); cursor: pointer; font-size: 15px; transition: transform .2s, box-shadow .2s, border-color .2s, background .3s; }
+.opt:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,.07); border-color: var(--gold); }
+.opt:disabled { cursor: default; }
+.opt .l { width: 30px; height: 30px; border-radius: 50%; background: #f3ecdf; color: var(--wine); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.opt.ok { background: #e8f5ec; border-color: #4f9a64; color: #1e4d2c; }
+.opt.ok .l { background: #4f9a64; color: #fff; }
+.opt.bad { background: #fbeaea; border-color: var(--wine); color: var(--wine); animation: shake .45s; }
+.opt.bad .l { background: var(--wine); color: #fff; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.qmsg { min-height: 22px; text-align: center; font-size: 14px; color: var(--muted); margin-top: 8px; }
+.qmsg.ok { color: #2f7a46; font-weight: 600; }
+.qinfo { margin-top: 16px; padding: 16px 18px; background: #fff; border-left: 3px solid var(--gold); border-radius: 12px; animation: fadeIn .5s ease; }
+.qinfo b { display: block; font-family: var(--serif); font-weight: 400; font-size: 18px; color: var(--wine); margin-bottom: 6px; }
+.qinfo p { font-family: var(--serif); font-size: 16px; line-height: 1.6; color: #3d3a34; }
+.qnext { margin-top: 14px; background: var(--wine); color: #fff; border: 0; border-radius: 999px; padding: 10px 22px; cursor: pointer; font-size: 14px; }
+#final { display: none; text-align: center; padding: 36px 8px 8px; }
+#final.show { display: block; animation: fadeIn .9s ease; }
+.trophy { width: 92px; height: 92px; border-radius: 50%; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #e7c9a0, var(--gold)); color: #fff; font-size: 40px; box-shadow: 0 14px 30px rgba(184,151,90,.45); animation: pop .8s cubic-bezier(.2,1.4,.4,1); }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#final h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin-bottom: 10px; }
+#final p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+/* cierre */
+.closing { padding: 100px 26px 70px; text-align: center; }
+.closing h2 { font-size: 34px; color: var(--wine); }
+.closing .lead { margin-top: 14px; font-size: 20px; }
+footer { text-align: center; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); padding-bottom: 40px; }
+
+/* mesa de fotos */
+.board {
+  position: relative; border-radius: 22px; overflow: hidden; margin-top: 10px;
+  background:
+    repeating-linear-gradient(0deg, rgba(122,31,43,.08) 0 18px, transparent 18px 36px),
+    repeating-linear-gradient(90deg, rgba(122,31,43,.08) 0 18px, transparent 18px 36px),
+    linear-gradient(#b8263b, #8f1b2b);
+  box-shadow: inset 0 0 40px rgba(0,0,0,.25); touch-action: pan-y;
+}
+.polaroid {
+  position: absolute; width: 150px; background: #fff; padding: 8px 8px 26px; border-radius: 3px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.3); cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.polaroid.drag { cursor: grabbing; box-shadow: 0 18px 34px rgba(0,0,0,.4); }
+.polaroid img { width: 100%; height: 150px; object-fit: cover; object-position: center; display: block; background: #eee; pointer-events: none; }
+.polaroid span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 12px; color: #555; }
+
+/* botón escondido: tipo pulsador metálico con borde en relieve */
+.secret {
+  position: absolute; left: 78%; top: 86%; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%; padding: 0;
+  border: 0; z-index: 0; cursor: pointer; opacity: 1; transition: opacity .8s ease, transform .15s ease;
+  background: radial-gradient(circle at 36% 30%, #ffc2cc 0%, #e4576b 22%, #9c1c33 58%, #4e0c18 100%);
+  box-shadow:
+    0 0 0 3px #3b2a1e,
+    0 0 0 5px #c9a46a,
+    0 0 0 6px #6b4f2a,
+    inset 0 2px 3px rgba(255,255,255,.55),
+    inset 0 -4px 6px rgba(0,0,0,.45),
+    0 8px 12px rgba(0,0,0,.45);
+}
+.secret::before {
+  content: ""; position: absolute; inset: 9px; border-radius: 50%;
+  border: 1.5px dashed rgba(255,215,220,.5);
+}
+.secret::after {
+  content: ""; position: absolute; left: 22%; top: 16%; width: 30%; height: 22%; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,.85), rgba(255,255,255,0) 70%);
+  transform: rotate(-25deg);
+}
+.secret:active { transform: translateY(2px) scale(.96); }
+.secret.show { opacity: 1; animation: ring 1.8s ease-out infinite; }
+@keyframes ring {
+  0%   { box-shadow: 0 0 0 3px #3b2a1e, 0 0 0 5px #c9a46a, 0 0 0 6px #6b4f2a, 0 0 0 6px rgba(255,220,220,.8), inset 0 2px 3px rgba(255,255,255,.55), inset 0 -4px 6px rgba(0,0,0,.45), 0 8px 12px rgba(0,0,0,.45); }
+  100% { box-shadow: 0 0 0 3px #3b2a1e, 0 0 0 5px #c9a46a, 0 0 0 6px #6b4f2a, 0 0 0 18px rgba(255,220,220,0), inset 0 2px 3px rgba(255,255,255,.55), inset 0 -4px 6px rgba(0,0,0,.45), 0 8px 12px rgba(0,0,0,.45); }
+}
+.board-hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; letter-spacing: 1px; }
+
+/* overlays */
+#lightbox { position: fixed; inset: 0; z-index: 45; background: rgba(20,18,16,.92); display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+#lightbox img { max-width: 100%; max-height: 82vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.overlay { position: fixed; inset: 0; z-index: 46; background: rgba(20,18,16,.55); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .3s ease; cursor: pointer; }
+.note {
+  max-width: 320px; padding: 30px 26px 26px; background: #fff9e6; color: #3a3328;
+  box-shadow: 0 24px 50px rgba(0,0,0,.35); transform: rotate(-2deg);
+  font-family: var(--serif); font-size: 20px; line-height: 1.5; text-align: center; position: relative;
+  animation: notePop .5s cubic-bezier(.2,1.3,.4,1);
+}
+.note::before { content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 26px; margin-left: -45px; background: rgba(184,151,90,.45); transform: rotate(-3deg); }
+.note small { display: block; margin-top: 16px; font-family: var(--sans); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #9a8f7b; }
+.note-big { font-size: 22px; color: var(--wine); }
+@keyframes notePop { from { opacity: 0; transform: scale(.6) rotate(-8deg); } to { opacity: 1; transform: rotate(-2deg); } }
+.feliz {
+  font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive, var(--serif);
+  font-size: 52px; line-height: 1.1; text-align: center; color: #fff6e6;
+  text-shadow: 0 2px 0 #7a1f2b, 0 0 24px rgba(255,200,120,.7);
+  animation: feliz 1.2s cubic-bezier(.2,1.3,.4,1);
+}
+.feliz small { display: block; font-family: var(--sans); font-size: 12px; letter-spacing: 4px; text-transform: uppercase; margin-top: 12px; color: #f3d9a4; text-shadow: none; }
+@keyframes feliz { from { opacity: 0; transform: scale(.5) rotate(-6deg); } to { opacity: 1; transform: none; } }
+
+/* efectos */
+.piece { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 50; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translate(var(--dx, 0), 110vh) rotate(var(--rot, 720deg)); } }
+.rose { position: fixed; top: -50px; z-index: 55; pointer-events: none; animation: fallRose linear forwards; }
+@keyframes fallRose { to { transform: translate(var(--dx, 0), 110vh) rotate(540deg); } }
+</style>
+</head>
+<body>
+
+<canvas id="fx"></canvas>
+
+<!-- ===================== INTRO ===================== -->
+<div id="intro">
+  <div class="kicker">Tienes una carta</div>
+  <div class="env-wrap">
+    <svg class="bouquet" id="bouquet" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <div class="env" id="env">
+      <div class="paper" id="paper"><small>Para</small><i></i><strong>Scarlett</strong></div>
+      <div class="env-body"></div>
+      <div class="flap"></div>
+      <div class="seal">S</div>
+    </div>
+  </div>
+  <p class="hint" id="hint">Toca el sobre para abrirlo</p>
+</div>
+
+<button id="musicBtn" aria-label="Música"><i></i><span id="musicTxt">Pausar</span></button>
+<div id="lightbox"></div>
+
+<!-- ===================== PÁGINA ===================== -->
+<main id="main">
+
+  <section class="reveal" id="inicio">
+    <div class="eyebrow" id="fecha"></div>
+    <h1 id="titulo"></h1>
+    <div class="rule"></div>
+    <p class="lead" id="intro-texto"></p>
+    <div>
+      <div class="counter">
+        <div><b id="cD">0</b><span>Días</span></div>
+        <div><b id="cH">00</b><span>Horas</span></div>
+        <div><b id="cM">00</b><span>Min</span></div>
+        <div><b id="cS">00</b><span>Seg</span></div>
+      </div>
+      <p class="counter-label">juntos desde el <span id="cDesde"></span></p>
+    </div>
+  </section>
+
+  <section class="reveal" id="carta">
+    <div class="eyebrow">Para ti</div>
+    <h2>Una carta</h2>
+    <div class="rule"></div>
+    <button class="letter-btn" id="writeBtn">Leer la carta</button>
+    <div class="letter"><div class="typed caret" id="typed"></div></div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section class="reveal" id="musica">
+    <div class="eyebrow">Banda sonora</div>
+    <h2 id="cancion2H"></h2>
+    <div class="rule"></div>
+    <div class="player">
+      <div class="vinyl-wrap" id="vinylWrap">
+        <div class="vinyl" id="vinyl"></div>
+        <div class="tonearm"></div>
+      </div>
+      <div class="track"><h3 id="trackTitle"></h3><p id="trackSub"></p></div>
+      <div class="progress"><div id="progBar"></div></div>
+      <button class="play-btn" id="playBtn">Reproducir</button>
+    </div>
+  </section>
+
+  <section class="reveal" id="razones">
+    <div class="eyebrow">Porque</div>
+    <h2>Toca lo que más me gusta de ti</h2>
+    <div class="rule"></div>
+    <div class="words" id="words"></div>
+  </section>
+
+  <section class="reveal" id="pastel">
+    <div class="eyebrow">Un deseo</div>
+    <h2>Apaga las velas</h2>
+    <div class="cake">
+      <div class="candles" id="candles"></div>
+      <div class="tier top" id="tierTop"><img class="cake-snoopy" id="cakeSnoopy" alt="" /></div>
+      <div class="tier bottom" id="tierBottom"></div>
+    </div>
+    <div class="plate"></div>
+    <p class="cake-hint" id="cakeHint">Toca cada vela para apagarla</p>
+    <p class="wish" id="wish"></p>
+  </section>
+
+  <section class="reveal" id="quiz">
+    <div class="eyebrow">Juego</div>
+    <h2>CUANTO TE CONOCES</h2>
+    <div class="qwrap">
+      <div class="qprog"><div class="qbar" id="qbar"></div></div>
+      <div class="qcount" id="qcount"></div>
+      <div class="qcard" id="qcard"></div>
+    </div>
+    <div id="final">
+      <div class="trophy">✓</div>
+      <h3>¡Muy bien hecho, ahora sí!</h3>
+      <p>Sabía que lo lograrías. Te quiero muchísimo.</p>
+    </div>
+  </section>
+
+  <section class="reveal closing">
+    <div class="rule"></div>
+    <h2 id="cierreT"></h2>
+    <p class="lead" id="cierreS"></p>
+  </section>
+
+  <section class="reveal" id="recuerdos">
+    <div class="eyebrow">Recuerdos</div>
+    <h2>Nuestra mesa de fotos</h2>
+    <div class="rule"></div>
+    <div class="board" id="board"></div>
+    <p class="board-hint">Arrastra las fotos y explora la mesa. Toca una para verla completa.</p>
+  </section>
+
+  <footer>Con cariño</footer>
+</main>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN: edita solo esta parte
+   ========================================================= */
+const CONFIG = {
+  nombre: "Scarlett",
+
+  // Música: Cancion1 suena al abrir la carta. Cancion2 suena en el vinilo.
+  cancion1: "Cancion1.mp3",
+  cancion2: "Cancion2.mp3",
+  cancion2Titulo: "Esta canción me hace recordar a ti",
+  cancion2Sub: "Cada vez que suena, pienso en ti",
+
+  fecha: "11 de diciembre",
+  introTexto: "Hoy cumples veinte años. Preparé esto para que lo abras cuando quieras y lo recuerdes siempre.",
+
+  // Juntos desde (AAAA-MM-DD)
+  inicioJuntos: "2023-05-02",
+
+  // Imagen de Snoopy para la parte superior del pastel (tu propia imagen PNG, en la misma carpeta)
+  snoopyPastel: "snoopy.png",
+
+  // Carta: cada elemento es un párrafo
+  carta: [
+    "Feliz cumpleaños niña. Ya son 20 años de vida y me alegra muchísimo poder celebrar este nuevo comienzo contigo.",
+    "Gracias por cada momento compartido, por tu forma de ser y por hacer que los días se sientan más ligeros. Que esta nueva etapa venga llena de salud, metas cumplidas y muchísimos motivos para sonreír.",
+    "Te amo mucho."
+  ],
+
+  // Palabras flotantes: "t" es la palabra, "r" es el texto de la notita
+  razones: [
+    { t: "Tu risa", r: "Tu risa es lo primero que quiero escuchar cada día." },
+    { t: "Tu valentía", r: "Por perseguir lo que quieres sin miedo." },
+    { t: "Tu ternura", r: "Por cómo cuidas a las personas que quieres." },
+    { t: "Tus detalles", r: "Por los gestos pequeños que nadie más nota." },
+    { t: "Tu forma de ser", r: "Porque eres exactamente como eres, y eso me encanta." }
+  ],
+
+  // Un deseo por vela (son 3). Escríbelos tú; si dejas uno vacío, no se muestra.
+  deseos: ["", "", ""],
+
+  // Fotos de la mesa (en la misma carpeta). "cap" es el pie de foto, opcional.
+  // 14 fotos: 8.jpg a 21.jpg (en la misma carpeta). Se recortan solas al tamaño del marco.
+  fotos: Array.from({ length: 14 }, (_, i) => ({ src: `${i + 8}.jpg`, cap: "" })),
+
+  // Botón escondido de la mesa: primero "Feliz cumpleaños", después "Abre el quitasol"
+  feliz: "Feliz cumpleaños",
+  abreQuitasol: "Abre mi mochila <3",
+
+  cierreTitulo: "Te amo, Scarlett.",
+  cierreTexto: "Gracias por ser quien eres.",
+
+  // Quiz de 11 preguntas. "c" es el índice de la respuesta correcta (0 = primera opción).
+  preguntas: [
+    { q: "¿Cuál es tu color favorito?", o: ["Azul", "Verde", "Rojo", "Rosa"], c: 2,
+      m: { t: "Tu color", r: "Desde el primer día supe que ese era tu color." } },
+    { q: "¿Cuál es tu película favorita?", o: ["Coco", "El libro de la vida", "Titanic", "Shrek"], c: 1,
+      m: { t: "Película favorita", r: "Una peli que me hiciste conocer y ahora me encanta." } },
+    { q: "¿Cuál es mi primer apodo para ti?", o: ["Niña", "Princesa", "Amor", "Blanca Nieves"], c: 3,
+      m: { t: "Primer apodo", r: "El primer apodo que se me ocurrió, pero que te representa tan bien hasta el día de hoy." } },
+    { q: "¿Cuál es tu personaje favorito?", o: ["Spiderman", "Cenicienta", "Bella Durmiente", "Snoopy"], c: 3,
+      m: { t: "Personaje favorito", r: "Aunque Bella Durmiente te representa tan bien." } },
+    { q: "¿Desde qué día estamos juntos?", o: ["2 de mayo de 2023", "11 de diciembre de 2023", "14 de febrero de 2023", "2 de mayo de 2022"], c: 0,
+      m: { t: "Nuestro inicio", r: "Desde el 2 de mayo de 2023, cada día ha sido una buena razón para elegirte." } },
+    { q: "¿Cuántos años cumples?", o: ["18", "19", "20", "21"], c: 2,
+      m: { t: "Veinte años", r: "Hoy empiezas una edad nueva con todo lo mejor por delante." } },
+    { q: "¿Cuál es tu fecha de cumpleaños?", o: ["2 de mayo", "30 de julio", "14 de febrero", "11 de diciembre"], c: 3,
+      m: { t: "Tu día", r: "Cada 11 de diciembre pienso en lo afortunado que soy de celebrarte." } },
+    { q: "¿Cuál es la canción que nos representa?", o: ["Te quiero", "Te amo y mas", "Why Why Why", "Ninguna"], c: 1,
+      m: { t: "Nuestra canción", r: "Y así es, cada día te amo más." } },
+    { q: "¿Qué hacemos más juntos?", o: ["Ver pelis", "Cocinar", "Caminar", "Videojuegos"], c: 0,
+      m: { t: "Actividad juntos", r: "Cada que nos vemos intentamos ver aunque sea un poco de alguna peli." } },
+    { q: "¿Cuál es nuestro lugar favorito?", o: ["Casa", "Cafetería", "Parque", "Cine"], c: 0,
+      m: { t: "Nuestro lugar", r: "No salimos para nada de casa." } },
+    { q: "¿Qué es lo que más me gusta de ti?", o: ["Tu sonrisa", "Tu risa", "Tu forma de ser", "Todas las anteriores"], c: 3,
+      m: { t: "Lo que más me gusta", r: "Tu sonrisa, tu risa y tu forma de ser, todo junto." } }
+  ]
+};
+
+/* =========================================================
+   LÓGICA
+   ========================================================= */
+const $ = id => document.getElementById(id);
+
+/* ---------- Música: dos pistas ---------- */
+const aIntro = new Audio(CONFIG.cancion1); aIntro.loop = true; aIntro.preload = "auto";
+const aVin = new Audio(CONFIG.cancion2); aVin.loop = false; aVin.preload = "auto";
+let cur = null;
+/* fundido suave: baja el volumen de una pista mientras sube el de la otra */
+function fadeTo(t, target, ms = 1400) {
+  clearInterval(t._f);
+  const steps = 30, start = t.volume, step = (target - start) / steps;
+  let i = 0;
+  t._f = setInterval(() => {
+    i++;
+    t.volume = Math.min(1, Math.max(0, start + step * i));
+    if (i >= steps) {
+      clearInterval(t._f);
+      t.volume = target;
+      if (target === 0) t.pause();
+    }
+  }, ms / steps);
+}
+function playTrack(t) {
+  const prev = cur;
+  cur = t;
+  if (prev && prev !== t && !prev.paused) fadeTo(prev, 0);
+  if (t.paused) t.volume = 0;
+  return t.play().then(() => { fadeTo(t, 1); setUI(); }).catch(() => setUI());
+}
+function toggleTrack(t) {
+  if (t.paused) playTrack(t); else { t.pause(); setUI(); }
+}
+function setUI() {
+  const vinPlaying = !aVin.paused;
+  $("vinyl").classList.toggle("spin", vinPlaying);
+  $("vinylWrap").classList.toggle("on", vinPlaying);
+  $("playBtn").textContent = vinPlaying ? "Pausar" : "Reproducir";
+  const any = cur && !cur.paused;
+  $("musicTxt").textContent = any ? "Pausar" : "Reproducir";
+  $("musicBtn").classList.toggle("paused", !any);
+}
+aVin.addEventListener("timeupdate", () => {
+  if (aVin.duration) $("progBar").style.width = (aVin.currentTime / aVin.duration * 100) + "%";
+});
+[aIntro, aVin].forEach(a => { a.addEventListener("play", setUI); a.addEventListener("pause", setUI); });
+aVin.addEventListener("ended", () => playTrack(aIntro));   // al terminar Cancion2 vuelve a Cancion1
+$("vinylWrap").addEventListener("click", () => toggleTrack(aVin));
+$("playBtn").addEventListener("click", () => toggleTrack(aVin));
+$("musicBtn").addEventListener("click", () => toggleTrack(cur || aIntro));
+
+/* ---------- Textos ---------- */
+$("fecha").textContent = CONFIG.fecha;
+$("intro-texto").textContent = CONFIG.introTexto;
+$("cierreT").textContent = CONFIG.cierreTitulo;
+$("cierreS").textContent = CONFIG.cierreTexto;
+$("cancion2H").textContent = CONFIG.cancion2Titulo;
+$("trackTitle").textContent = CONFIG.cancion2Titulo;
+$("trackSub").textContent = CONFIG.cancion2Sub;
+(function buildTitle() {
+  const h = $("titulo");
+  h.classList.add("letters");
+  [...`Feliz cumpleaños, ${CONFIG.nombre}`].forEach((ch, i) => {
+    const s = document.createElement("span");
+    s.textContent = ch === " " ? "\u00A0" : ch;
+    s.style.animationDelay = (i * 0.04) + "s";
+    h.appendChild(s);
+  });
+})();
+
+/* Snoopy del pastel: si no existe la imagen, simplemente no se muestra */
+const cakeSnoopy = $("cakeSnoopy");
+cakeSnoopy.src = CONFIG.snoopyPastel;
+cakeSnoopy.onerror = () => cakeSnoopy.style.display = "none";
+
+/* ---------- Contador ---------- */
+(function counter() {
+  if (!CONFIG.inicioJuntos) { document.querySelector("#inicio .counter").style.display = "none"; return; }
+  const start = new Date(CONFIG.inicioJuntos + "T00:00:00");
+  $("cDesde").textContent = start.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+  const pad = n => String(n).padStart(2, "0");
+  const tick = () => {
+    const d = Math.max(0, Date.now() - start.getTime());
+    $("cD").textContent = Math.floor(d / 86400000);
+    $("cH").textContent = pad(Math.floor(d / 3600000) % 24);
+    $("cM").textContent = pad(Math.floor(d / 60000) % 60);
+    $("cS").textContent = pad(Math.floor(d / 1000) % 60);
+  };
+  tick(); setInterval(tick, 1000);
+})();
+
+/* ---------- Visor de foto ---------- */
+const lightbox = $("lightbox");
+function openLightbox(src) {
+  lightbox.innerHTML = "";
+  const im = document.createElement("img");
+  im.src = src; im.alt = "";
+  lightbox.appendChild(im);
+  lightbox.style.display = "flex";
+}
+lightbox.addEventListener("click", () => lightbox.style.display = "none");
+
+/* ---------- Mesa de fotos ---------- */
+const board = $("board");
+let zTop = 5;
+const BOARD_H = 470, CARD = 150, CARD_H = 190;
+const NFOTOS = CONFIG.fotos.length;
+board.style.height = BOARD_H + "px";
+// Posición de cada foto: montón desordenado y sobrepuesto dentro de un espacio pequeño
+const layout = i => ({
+  left: (i * 29) % 46,                    // porcentaje del ancho de la mesa
+  top: (i * 67) % (BOARD_H - CARD_H - 10) // px dentro de la mesa
+});
+
+const secret = document.createElement("button");
+secret.className = "secret";
+secret.setAttribute("aria-label", "Sorpresa");
+{
+  // el botón queda justo debajo de la última foto, así hay que mover las demás para verlo
+  const L = layout(NFOTOS - 1);
+  secret.style.left = `calc(${L.left}% + ${CARD / 2 - 24}px)`;
+  secret.style.top = (L.top + 84 - 24) + "px";
+}
+board.appendChild(secret);
+secret.addEventListener("click", celebrate);
+
+const movedSet = new Set();
+CONFIG.fotos.forEach((f, i) => {
+  const L = layout(i);
+  const p = document.createElement("div");
+  p.className = "polaroid";
+  p.style.left = L.left + "%";
+  p.style.top = L.top + "px";
+  p.style.transform = `rotate(${(i % 2 ? 1 : -1) * (2 + (i % 4))}deg)`;
+  p.innerHTML = `<img src="${f.src}" alt="" onerror="this.style.background='#eee'"><span>${f.cap || ""}</span>`;
+  board.appendChild(p);
+
+  let sx, sy, ox, oy, moved = 0, dragging = false;
+  p.addEventListener("pointerdown", e => {
+    dragging = true; moved = 0;
+    sx = e.clientX; sy = e.clientY;
+    ox = p.offsetLeft; oy = p.offsetTop;
+    p.style.zIndex = ++zTop;
+    p.style.transform = "rotate(0deg)";
+    p.classList.add("drag");
+    p.setPointerCapture(e.pointerId);
+  });
+  p.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+    const nx = Math.min(Math.max(0, ox + dx), board.clientWidth - p.offsetWidth);
+    const ny = Math.min(Math.max(0, oy + dy), board.clientHeight - p.offsetHeight);
+    p.style.left = nx + "px";
+    p.style.top = ny + "px";
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    p.classList.remove("drag");
+    if (moved < 6) { openLightbox(f.src); return; }
+    movedSet.add(i);
+    if (movedSet.size === CONFIG.fotos.length) secret.classList.add("show");
+  };
+  p.addEventListener("pointerup", end);
+  p.addEventListener("pointercancel", end);
+});
+
+/* Secuencia del botón: roses + "Feliz cumpleaños" y luego "Abre el quitasol" */
+function celebrate() {
+  rainRoses();
+  const o = document.createElement("div");
+  o.className = "overlay";
+  o.innerHTML = `<div class="feliz">${CONFIG.feliz}<small>${CONFIG.nombre}</small></div>`;
+  document.body.appendChild(o);
+  const next = () => { o.remove(); showOverlay(CONFIG.abreQuitasol, true); };
+  o.addEventListener("click", next);
+  setTimeout(next, 3200);
+}
+
+/* ---------- Carta ---------- */
+const strip = $("strip");
+CONFIG.fotos.slice(0, 3).forEach(f => {
+  const im = document.createElement("img");
+  im.src = f.src; im.alt = "";
+  im.onerror = () => im.style.display = "none";
+  strip.appendChild(im);
+});
+$("writeBtn").addEventListener("click", function () {
+  this.disabled = true;
+  this.textContent = "Escribiendo...";
+  const text = CONFIG.carta.join("\n\n");
+  const el = $("typed");
+  el.textContent = "";
+  let i = 0;
+  (function step() {
+    if (i < text.length) { el.textContent += text[i++]; setTimeout(step, 26); }
+    else { el.classList.remove("caret"); $("writeBtn").textContent = "Carta leída"; }
+  })();
+});
+
+/* ---------- Palabras flotantes ---------- */
+const wordsBox = $("words");
+const spots = [[4,4],[52,6],[24,32],[62,44],[6,64],[42,76]];
+CONFIG.razones.forEach((r, i) => {
+  const w = document.createElement("button");
+  w.className = "word";
+  w.textContent = r.t;
+  w.style.left = spots[i % spots.length][0] + "%";
+  w.style.top = spots[i % spots.length][1] + "%";
+  w.style.animationDelay = (i * 0.6) + "s";
+  w.addEventListener("click", () => showOverlay(r.r, false));
+  wordsBox.appendChild(w);
+});
+
+/* ---------- Notitas superpuestas ---------- */
+function showOverlay(text, big) {
+  const o = document.createElement("div");
+  o.className = "overlay";
+  o.innerHTML = `<div class="note ${big ? "note-big" : ""}">${text}<small>Toca para cerrar</small></div>`;
+  o.addEventListener("click", () => o.remove());
+  document.body.appendChild(o);
+}
+
+/* ---------- Pastel con velas ---------- */
+const candlesBox = $("candles");
+const tierTop = $("tierTop"), tierBottom = $("tierBottom");
+const SPR = ["#ffffff", "#f7c6d2", "#b8975a", "#7a1f2b", "#fff3c4"];
+function addSprinkles(el, n) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span");
+    s.className = "sprinkle";
+    s.style.left = (8 + Math.random() * 84) + "%";
+    s.style.top = (10 + Math.random() * 78) + "%";
+    s.style.transform = `rotate(${Math.random() * 180}deg)`;
+    s.style.background = SPR[i % SPR.length];
+    el.appendChild(s);
+  }
+}
+addSprinkles(tierTop, 6);
+addSprinkles(tierBottom, 18);
+let encendidas = 3;
+const deseosHechos = [];
+$("cakeHint").textContent = "Pide un deseo y apaga una vela. Son 3 deseos.";
+const CANDLE_POS = [
+  { left: "22%", bottom: "0px" },    // izquierda
+  { left: "50%", bottom: "26px" },   // centro, sobre el techo de la casita
+  { left: "78%", bottom: "0px" }     // derecha
+];
+for (let i = 0; i < 3; i++) {
+  const c = document.createElement("div");
+  c.className = "candle";
+  c.style.left = `calc(${CANDLE_POS[i].left} - 6px)`;
+  c.style.bottom = CANDLE_POS[i].bottom;
+  c.addEventListener("click", () => {
+    if (c.classList.contains("off")) return;
+    c.classList.add("off");
+    encendidas--;
+    deseosHechos.push(CONFIG.deseos[i]);
+    $("wish").innerHTML = deseosHechos
+      .map((d, k) => d ? `<span class="wline"><b>Deseo ${k + 1}</b>${d}</span>` : "")
+      .join("");
+    if ($("wish").innerHTML) $("wish").classList.add("show");
+    if (encendidas === 0) {
+      $("cakeHint").textContent = "Que se cumplan los tres.";
+      confetti(90);
+    } else {
+      $("cakeHint").textContent = `Pide un deseo y apaga una vela. Te quedan ${encendidas}.`;
+    }
+  });
+  candlesBox.appendChild(c);
+}
+
+/* ---------- Quiz ---------- */
+const LETRAS = ["A", "B", "C", "D", "E", "F"];
+const total = CONFIG.preguntas.length;
+let idx = 0;
+function renderQ() {
+  const p = CONFIG.preguntas[idx];
+  const card = $("qcard");
+  card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter");
+  card.innerHTML = `<div class="qnum">${idx + 1}</div><div class="qtext">${p.q}</div><div class="opts"></div><div class="qmsg"></div>`;
+  $("qcount").textContent = `Pregunta ${idx + 1} de ${total}`;
+  $("qbar").style.width = (idx / total * 100) + "%";
+  const box = card.querySelector(".opts"), msg = card.querySelector(".qmsg");
+  let listo = false;
+  p.o.forEach((texto, oi) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="l">${LETRAS[oi]}</span><span>${texto}</span>`;
+    b.addEventListener("click", () => {
+      if (listo) return;
+      if (oi === p.c) {
+        listo = true;
+        b.classList.add("ok");
+        box.querySelectorAll("button").forEach(x => x.disabled = true);
+        msg.textContent = "¡Correcto!"; msg.classList.add("ok");
+        const info = document.createElement("div");
+        info.className = "qinfo";
+        info.innerHTML = `<b>${p.m.t}</b><p>${p.m.r}</p><button class="qnext">${idx + 1 < total ? "Siguiente" : "Ver resultado"}</button>`;
+        card.appendChild(info);
+        info.querySelector(".qnext").addEventListener("click", () => { idx++; idx < total ? renderQ() : terminar(); });
+      } else {
+        b.classList.add("bad");
+        msg.textContent = "Casi. Intenta otra opción."; msg.classList.remove("ok");
+        setTimeout(() => b.classList.remove("bad"), 460);
+      }
+    });
+    box.appendChild(b);
+  });
+}
+function terminar() {
+  $("qbar").style.width = "100%";
+  $("qcard").style.display = "none";
+  $("qcount").textContent = `${total} de ${total} correctas`;
+  $("final").classList.add("show");
+  confetti(120);
+}
+
+/* ---------- Efectos ---------- */
+function confetti(n) {
+  const colors = ["#7a1f2b", "#b8975a", "#e7c9a0", "#a8374a", "#f3e6d0"];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div");
+    c.className = "piece";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+    c.style.setProperty("--rot", (360 + Math.random() * 720) + "deg");
+    c.style.animationDuration = (2.2 + Math.random() * 2) + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4400);
+  }
+}
+function rainRoses() {
+  for (let i = 0; i < 42; i++) {
+    const r = document.createElement("div");
+    r.className = "rose";
+    r.textContent = "🌹";
+    r.style.left = Math.random() * 100 + "vw";
+    r.style.fontSize = (20 + Math.random() * 14) + "px";
+    r.style.setProperty("--dx", (Math.random() * 140 - 70) + "px");
+    r.style.animationDuration = (2.8 + Math.random() * 2.2) + "s";
+    r.style.animationDelay = (Math.random() * 0.8) + "s";
+    document.body.appendChild(r);
+    setTimeout(() => r.remove(), 5600);
+  }
+}
+
+/* Fondo de corazones */
+const cv = $("fx"), ctx = cv.getContext("2d");
+let W, H;
+function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+resize(); addEventListener("resize", resize);
+function newHeart(init) {
+  return { x: Math.random() * innerWidth, y: init ? Math.random() * innerHeight : innerHeight + 20,
+    s: 6 + Math.random() * 10, v: 0.3 + Math.random() * 0.6, a: 0.15 + Math.random() * 0.25, w: Math.random() * 6.28 };
+}
+const hearts = Array.from({ length: 22 }, () => newHeart(true));
+function drawHeart(x, y, s, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = "#a8374a";
+  ctx.translate(x, y); ctx.scale(s / 16, s / 16);
+  ctx.beginPath(); ctx.moveTo(0, 5);
+  ctx.bezierCurveTo(-10, -4, -4, -12, 0, -6); ctx.bezierCurveTo(4, -12, 10, -4, 0, 5);
+  ctx.fill(); ctx.restore();
+}
+(function loop() {
+  ctx.clearRect(0, 0, W, H);
+  hearts.forEach((h, i) => {
+    h.y -= h.v; h.w += 0.02; h.x += Math.sin(h.w) * 0.4;
+    if (h.y < -20) hearts[i] = newHeart(false);
+    drawHeart(hearts[i].x, hearts[i].y, hearts[i].s, hearts[i].a);
+  });
+  requestAnimationFrame(loop);
+})();
+
+/* Revelado al bajar */
+function revealSections() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); obs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(s => obs.observe(s));
+}
+
+/* ---------- Ramo del sobre ---------- */
+function flower(x, y, color, size) {
+  let g = "";
+  for (let i = 0; i < 6; i++) {
+    const a = i * 60 * Math.PI / 180;
+    g += `<circle cx="${x + Math.cos(a) * size * 0.55}" cy="${y + Math.sin(a) * size * 0.55}" r="${size * 0.45}" fill="${color}"/>`;
+  }
+  return g + `<circle cx="${x}" cy="${y}" r="${size * 0.35}" fill="#e7c9a0"/>`;
+}
+$("bouquet").innerHTML = `
+  <path d="M100 120 L100 195" stroke="#4f7a4f" stroke-width="3"/>
+  <path d="M100 150 Q80 140 74 160" stroke="#4f7a4f" stroke-width="2" fill="none"/>
+  <path d="M100 150 Q120 140 126 160" stroke="#4f7a4f" stroke-width="2" fill="none"/>
+  ${flower(100, 90, "#c8102e", 40)}
+  ${flower(60, 110, "#e05a6b", 30)}
+  ${flower(140, 110, "#a8374a", 30)}
+  ${flower(100, 60, "#f2a7b4", 22)}
+  <path d="M70 175 L100 200 L130 175 Z" fill="#fff8e7" stroke="#b8975a" stroke-width="2"/>`;
+
+/* ---------- Apertura del sobre (suena Cancion1) ---------- */
+const env = $("env"), paper = $("paper");
+let abierto = false;
+function abrirSobre() {
+  if (abierto) return;
+  abierto = true;
+  playTrack(aIntro);                       // suena Cancion1 con el mismo toque
+  env.classList.add("open");
+  $("hint").textContent = "Estas son para ti";
+  $("bouquet").classList.add("show");
+  $("musicBtn").classList.add("show");
+  setTimeout(() => {
+    $("hint").textContent = "Toca la carta para entrar";
+    paper.addEventListener("click", entrar);
+  }, 1400);
+}
+function entrar() {
+  $("intro").classList.add("hidden");
+  setTimeout(() => {
+    $("intro").style.display = "none";
+    $("main").classList.add("show");
+    window.scrollTo(0, 0);
+    revealSections();
+    renderQ();
+  }, 900);
+}
+env.addEventListener("click", abrirSobre);
+</script>
+</body>
+</html>
